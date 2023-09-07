@@ -2,13 +2,15 @@
 
 # Description & Requirements
 
-Your task is to create a REST API server that returns information for certain Ethereum transactions identified by their transaction hashes.
+Your task is to create a REST API server that returns information for certain Ethereum transactions identified by their
+transaction hashes.
 
 ## Endpoint: `/lime/eth?transactionHashes`
 
 The server should handle a GET request on endpoint with path `/lime/eth`.
 
-It should have a single parameter `transactionHashes` - a list containing transaction hash strings. The server is expected to fetch the transactions from Ethereum and return a response in the following format:
+It should have a single parameter `transactionHashes` - a list containing transaction hash strings. The server is
+expected to fetch the transactions from Ethereum and return a response in the following format:
 
 ```jsx
 {
@@ -34,21 +36,27 @@ It should have a single parameter `transactionHashes` - a list containing transa
 
 ## Saving information about fetched transactions in a database
 
-Save the information for each transaction you’ve fetched from ethereum into a PostgreSQL database. Name the database `postgres`
+Save the information for each transaction you’ve fetched from ethereum into a PostgreSQL database. Name the
+database `postgres`
 
-Subsequent calls for this transaction identified by its hash should get the information from the database rather than the Ethereum node.
+Subsequent calls for this transaction identified by its hash should get the information from the database rather than
+the Ethereum node.
 
 **Important: Running the node should create the all the necessary the tables.**
 
 ## Endpoint: `/lime/all`
 
-The server should handle a GET request at an endpoint named `/lime/all` . It should have no required parameters and return a list of all transactions saved in the database. The response format should be the same as `/lime/eth`.
+The server should handle a GET request at an endpoint named `/lime/all` . It should have no required parameters and
+return a list of all transactions saved in the database. The response format should be the same as `/lime/eth`.
 
 ## [Optional] Endpoint: `/lime/eth/:rlphex`
 
-The server should handle a GET request on endpoint with path `/lime/eth/:rlphex`. 
+The server should handle a GET request on endpoint with path `/lime/eth/:rlphex`.
 
-It should have a single parameter `rlphex` - a hexadecimal representation of RLP encoded list of transaction hashes (Example requests for the Goerli network are provided below). This is an upgrade over the first endpoint with the only difference being the way in which the transaction hashes are gathered - here you will have to decode the RLP list to get them.
+It should have a single parameter `rlphex` - a hexadecimal representation of RLP encoded list of transaction hashes (
+Example requests for the Goerli network are provided below). This is an upgrade over the first endpoint with the only
+difference being the way in which the transaction hashes are gathered - here you will have to decode the RLP list to get
+them.
 
 ## Running the server
 
@@ -218,12 +226,15 @@ curl -X GET http://127.0.0.1:{PORT}/lime/all
 
 # Reading Materials & Resources
 
-- Intro to Ethereum concepts - node, tx, address, ether and wei - [https://ethereum.org/en/developers/docs/intro-to-ethereum/](https://ethereum.org/en/developers/docs/intro-to-ethereum/)
+- Intro to Ethereum concepts - node, tx, address, ether and
+  wei - [https://ethereum.org/en/developers/docs/intro-to-ethereum/](https://ethereum.org/en/developers/docs/intro-to-ethereum/)
 - For access to ethereum Node **one of the following two.** Both of them have free versions:
     - Infura: [https://www.infura.io/](https://www.infura.io/)
     - Alchemy: [https://www.alchemy.com/](https://www.alchemy.com/)
-- RLP - [https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp/](https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp/)
-- Ethereum JSONRPC - [https://ethereum.org/en/developers/docs/apis/json-rpc/](https://ethereum.org/en/developers/docs/apis/json-rpc/)
+-
+RLP - [https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp/](https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp/)
+- Ethereum
+  JSONRPC - [https://ethereum.org/en/developers/docs/apis/json-rpc/](https://ethereum.org/en/developers/docs/apis/json-rpc/)
 
 ## [Optional] Rust
 
@@ -235,7 +246,8 @@ curl -X GET http://127.0.0.1:{PORT}/lime/all
 
 ## [Optional] Golang
 
-- Library for interaction with ethereum. Also contains common Ethereum types. [https://pkg.go.dev/github.com/ethereum/go-ethereum#section-directories](https://pkg.go.dev/github.com/ethereum/go-ethereum#section-directories)
+- Library for interaction with ethereum. Also contains common Ethereum
+  types. [https://pkg.go.dev/github.com/ethereum/go-ethereum#section-directories](https://pkg.go.dev/github.com/ethereum/go-ethereum#section-directories)
 
 ## [Optional] Java
 
@@ -247,7 +259,9 @@ The following requirements apply only for the senior positions.
 
 ## Endpoint `/lime/authenticate`
 
-The server should handle a POST request on an endpoint named `/lime/authenticate`. The request body should be a JSON object containing the username and password. Upon sending correct `username` and `password` (list of usernames and passwords below), the server should respond with a JWT token. The response format should be
+The server should handle a POST request on an endpoint named `/lime/authenticate`. The request body should be a JSON
+object containing the username and password. Upon sending correct `username` and `password` (list of usernames and
+passwords below), the server should respond with a JWT token. The response format should be
 
 ```jsx
 {
@@ -264,11 +278,15 @@ The following user and password combinations should work:
 
 ## Endpoint Change: JWT for `/lime/eth?transactionHashes`  and `/lime/eth/:rlphex`
 
-Allow both endpoints to optionally have a header `AUTH_TOKEN` - the JWT token of a user. If the JWT token is provided, the server should “remember” that this user has asked for these specific transaction hashes. This will become important when we define `/lime/my`
+Allow both endpoints to optionally have a header `AUTH_TOKEN` - the JWT token of a user. If the JWT token is provided,
+the server should “remember” that this user has asked for these specific transaction hashes. This will become important
+when we define `/lime/my`
 
 ## Endpoint `/lime/my`
 
-The server should handle a GET request on endpoint named `/lime/my`. It should have a single parameter in the header `AUTH_TOKEN` - the JWT token of the user. Upon success the server should return all the transactions that this user has ever asked for. The response format should be the same as `/lime/eth/:rlphex`.
+The server should handle a GET request on endpoint named `/lime/my`. It should have a single parameter in the
+header `AUTH_TOKEN` - the JWT token of the user. Upon success the server should return all the transactions that this
+user has ever asked for. The response format should be the same as `/lime/eth/:rlphex`.
 
 ## Unit tests
 
@@ -290,7 +308,8 @@ Java: `gradle test/mvn test`
 
 ## Dockerize your server
 
-Add Dockerfile that builds an image of your server with tag `limeapi`. Your server should be runnable via `docker run limeapi`
+Add Dockerfile that builds an image of your server with tag `limeapi`. Your server should be runnable
+via `docker run limeapi`
 
 ## Documentation
 
