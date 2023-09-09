@@ -31,6 +31,10 @@ public class DefaultTransactionService implements TransactionService {
         this.web3jClient = Web3j.build(new HttpService(nodeUrl));
     }
 
+    public List<Transaction> getAllFromDatabase() {
+        return StreamSupport.stream(repository.findAll().spliterator(), false).toList();
+    }
+
     public Map<String, Result<Transaction, Throwable>> lookupAndFetchIfMissing(String[] hashes) {
         var cachedTransactions = StreamSupport
             .stream(repository.findAllById(List.of(hashes)).spliterator(), false)
