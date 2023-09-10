@@ -3,9 +3,14 @@ package tech.lime.eth.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.web3j.rlp.RlpDecoder;
+import org.web3j.rlp.RlpList;
+import org.web3j.rlp.RlpString;
+import org.web3j.utils.Numeric;
 import tech.lime.eth.monads.Result;
 import tech.lime.eth.services.TransactionService;
 
@@ -43,5 +48,14 @@ public class MainController {
         return Map.ofEntries(
             Map.entry("transactions", transactionService.getAllFromDatabase())
         );
+    }
+
+    @GetMapping("/eth/{rlpHex}")
+    public Map<String, Object> getTransactionsByRLP(@PathVariable("rlpHex") String rlpHex) {
+        byte[] transactionHashes = Numeric.hexStringToByteArray(rlpHex);
+        RlpList decodedHashes = (RlpList) RlpDecoder.decode(transactionHashes).getValues().get(0);
+        String[] hashes = decodedHashes.getValues().stream().map(rlpHash -> ((RlpString) rlpHash).getBytes()).map(String::new).toArray(String[]::new);
+
+        return this.getTransactionsByHashes(hashes);
     }
 }
