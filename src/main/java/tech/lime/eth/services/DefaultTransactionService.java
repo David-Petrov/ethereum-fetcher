@@ -84,36 +84,47 @@ public class DefaultTransactionService implements TransactionService {
                         )
                     )
         ));
-//            .toList();
 
         CompletableFuture
             .allOf(futureResults.values().toArray(CompletableFuture[]::new))
             .join();
 
         return futureResults.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().join()));
-
-//        return futureResults.stream().map(CompletableFuture::join).toList();
     }
 
-    @SuppressWarnings("unchecked") //Safety: type inference was too weak to deduce what's going on inside this method chain, so I had to manually instruct it
     private CompletableFuture<Result<org.web3j.protocol.core.methods.response.Transaction, Throwable>> fetchTransactionAsync(String hash) {
         return web3jClient.ethGetTransactionByHash(hash)
             .sendAsync()
             .thenApply(ethTransaction ->
-                (Result<org.web3j.protocol.core.methods.response.Transaction, Throwable>) (ethTransaction.hasError()
-                    ? Result.err(new RuntimeException(ethTransaction.getError().getMessage()))
-                    : Result.ok(ethTransaction.getResult())))
+                ethTransaction
+                    .getTransaction()
+                    // If a transaction was successfully fetched, return an ok result...
+                    .map(Result::ok)
+                    // ... otherwise we get an err result
+                    .orElseGet(() ->
+                        Result.err(new RuntimeException(
+                            ethTransaction.hasError()
+                                // If the Eth API responded with a meaningful error, preserve the message...
+                                ? ethTransaction.getError().getMessage()
+                                // ... otherwise, the Eth API simply returned a null answer, indicating no such Transaction exists
+                                : "No Ethereum transaction was found for the hash provided.")))
+            )
             .exceptionally(Result::err);
     }
 
-    @SuppressWarnings("unchecked")
     private CompletableFuture<Result<TransactionReceipt, Throwable>> fetchTransactionReceiptAsync(String hash) {
         return web3jClient.ethGetTransactionReceipt(hash)
             .sendAsync()
             .thenApply(ethTransactionReceipt ->
-                (Result<TransactionReceipt, Throwable>) (ethTransactionReceipt.hasError()
-                    ? Result.err(new RuntimeException(ethTransactionReceipt.getError().getMessage()))
-                    : Result.ok(ethTransactionReceipt.getResult())))
+                ethTransactionReceipt
+                    .getTransactionReceipt()
+                    .map(Result::ok)
+                    .orElseGet(() ->
+                        Result.err(new RuntimeException(
+                            ethTransactionReceipt.hasError()
+                                ? ethTransactionReceipt.getError().getMessage()
+                                : "No Ethereum transaction receipt was found for the hash provided.")))
+            )
             .exceptionally(Result::err);
     }
 
