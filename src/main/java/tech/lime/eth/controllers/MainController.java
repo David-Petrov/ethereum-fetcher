@@ -1,7 +1,6 @@
 package tech.lime.eth.controllers;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -52,6 +51,8 @@ public class MainController {
 
     @GetMapping("/eth/{rlpHex}")
     public Map<String, Object> getTransactionsByRLP(@PathVariable("rlpHex") String rlpHex) {
+        // TODO: add a more comprehensive HTTP response code for the case an invalid rlpHex is given
+        // for now, the exceptions thrown here get handled by the global exception handler as an internal server error
         byte[] transactionHashes = Numeric.hexStringToByteArray(rlpHex);
         RlpList decodedHashes = (RlpList) RlpDecoder.decode(transactionHashes).getValues().get(0);
         String[] hashes = decodedHashes.getValues().stream().map(rlpHash -> ((RlpString) rlpHash).getBytes()).map(String::new).toArray(String[]::new);

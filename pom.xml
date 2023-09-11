@@ -109,6 +109,14 @@
                     </excludes>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.1.0</version>
+                <configuration>
+                    <mainClass>tech.lime.eth.TheEthereumFetcherApplication</mainClass>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
