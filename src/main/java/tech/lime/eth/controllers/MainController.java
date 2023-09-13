@@ -3,6 +3,7 @@ package tech.lime.eth.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -59,4 +60,13 @@ public class MainController {
 
         return this.getTransactionsByHashes(hashes);
     }
+
+    @GetMapping("/my")
+    public String hello() {
+        return "Hello"; // TODO: we've left here, testing our policies and security. Don't forget to seed the DB
+    }
+
+    @PostMapping("/authenticate")
+
+
 }
