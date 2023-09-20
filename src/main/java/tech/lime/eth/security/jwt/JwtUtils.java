@@ -4,6 +4,8 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
@@ -12,9 +14,19 @@ import java.util.Date;
 
 @Component
 public class JwtUtils {
+    private static final SignatureAlgorithm SIGNATURE_ALGORITHM = SignatureAlgorithm.HS256;
 
-    private String jwtSecret = "alodaskudenaijsbduiabsubihfsfjon123827471ahsbd";
-    private int jwtExpirationMs = 5 * 60 * 1000;
+    private final String jwtSecret;
+    private final int jwtExpirationMs;
+
+    @Autowired
+    private JwtUtils(
+        @Value("${eth.fetcher.auth.jwt.lifetime.seconds}") int jwtExpirationSeconds,
+        @Value("${eth.fetcher.auth.jwt.secret}") String jwtSecret
+    ) {
+        this.jwtExpirationMs = jwtExpirationSeconds * 1000;
+        this.jwtSecret = jwtSecret;
+    }
 
     public String generateJwtToken(Authentication auth) {
         JwtUserDetails userPrincipal = (JwtUserDetails) auth.getPrincipal();
@@ -23,7 +35,7 @@ public class JwtUtils {
             .setSubject(userPrincipal.getUsername())
             .setIssuedAt(new Date())
             .setExpiration(new Date(new Date().getTime() + jwtExpirationMs))
-            .signWith(this.key(), SignatureAlgorithm.HS512)
+            .signWith(this.key(), SIGNATURE_ALGORITHM)
             .compact();
     }
 

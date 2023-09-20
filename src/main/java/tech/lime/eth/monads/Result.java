@@ -1,9 +1,13 @@
 package tech.lime.eth.monads;
 
+import lombok.Getter;
+
 import java.util.Objects;
 import java.util.function.Function;
 public class Result<V, E extends Throwable> {
     private final V value;
+
+    @Getter
     private final E error;
 
     private Result(V value, E error) {
@@ -38,10 +42,6 @@ public class Result<V, E extends Throwable> {
         }
 
         return this.value;
-    }
-
-    public E getError() {
-        return this.error;
     }
 
     public <U> Result<U, E> map(Function<V, U> f) {

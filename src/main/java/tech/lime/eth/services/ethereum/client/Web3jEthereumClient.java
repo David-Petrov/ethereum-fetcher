@@ -1,79 +1,42 @@
-package tech.lime.eth.services;
+package tech.lime.eth.services.ethereum.client;
 
-import tech.lime.eth.monads.Result;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.web3j.protocol.Web3j;
-import tech.lime.eth.models.Transaction;
 import org.web3j.protocol.core.methods.response.TransactionReceipt;
 import org.web3j.protocol.http.HttpService;
-import tech.lime.eth.repositories.TransactionRepository;
+import tech.lime.eth.models.Transaction;
+import tech.lime.eth.monads.Result;
 
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 @Service
-public class DefaultTransactionService implements TransactionService {
-
-    private final TransactionRepository repository;
+public class Web3jEthereumClient implements EthereumClient {
     private final Web3j web3jClient;
 
     @Autowired
-    protected DefaultTransactionService(@Value("${eth.fetcher.node.url}") String nodeUrl, TransactionRepository repository) {
-        this.repository = repository;
+    protected Web3jEthereumClient(@Value("${eth.fetcher.node.url}") String nodeUrl) {
         this.web3jClient = Web3j.build(new HttpService(nodeUrl));
     }
 
-    public List<Transaction> getAllFromDatabase() {
-        return StreamSupport.stream(repository.findAll().spliterator(), false).toList();
-    }
-
-    public Map<String, Result<Transaction, Throwable>> lookupAndFetchIfMissing(String[] hashes) {
-        var cachedTransactions = StreamSupport
-            .stream(repository.findAllById(List.of(hashes)).spliterator(), false)
-            .collect(Collectors.toCollection(HashSet::new));
-
-        var cachedTransactionsHashes = cachedTransactions.stream().map(Transaction::getHash).collect(Collectors.toSet());
-
-        var uncachedTransactionsHashes = Arrays.stream(hashes).filter(tr -> !cachedTransactionsHashes.contains(tr));
-        var fetchedTransactions = fetchFromEthereum(uncachedTransactionsHashes.toArray(String[]::new));
-
-        // persist to database
-        repository.saveAll(
-            fetchedTransactions.values().stream()
-                .filter(Result::isOk)
-                .map(Result::unwrap)
-                .collect(Collectors.toSet())
-        );
-
-        var cachedTransactionsMap = cachedTransactions.stream().collect(Collectors.toMap(
-            Transaction::getHash,
-            Result::ok
-        ));
-
-        cachedTransactionsMap.putAll(fetchedTransactions);
-
-        return cachedTransactionsMap;
-    }
-
-    public Map<String, Result<Transaction, Throwable>> fetchFromEthereum(String[] hashes) {
+    public Map<String, Result<Transaction, Throwable>> fetchTransactionsFromEthereum(String[] hashes) {
         var futureResults = Arrays.stream(hashes).collect(Collectors.toMap(
             Function.identity(),
             hash ->
-                this.fetchTransactionAsync(hash)
+                this.fetchWeb3jTransactionAsync(hash)
                     .thenComposeAsync(trResult ->
                         trResult.elim(
                             // if we've successfully received an ethereum transaction...
                             transaction ->
                                 // ... we attempt to fetch the receipt for that transaction...
-                                this.fetchTransactionReceiptAsync(transaction.getHash())
+                                this.fetchWeb3jTransactionReceiptAsync(transaction.getHash())
                                     // ... and then map the result ...
                                     .thenApply(receiptResult ->
                                         // ... to potentially parse our combined transaction.
@@ -92,7 +55,7 @@ public class DefaultTransactionService implements TransactionService {
         return futureResults.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().join()));
     }
 
-    private CompletableFuture<Result<org.web3j.protocol.core.methods.response.Transaction, Throwable>> fetchTransactionAsync(String hash) {
+    private CompletableFuture<Result<org.web3j.protocol.core.methods.response.Transaction, Throwable>> fetchWeb3jTransactionAsync(String hash) {
         return web3jClient.ethGetTransactionByHash(hash)
             .sendAsync()
             .thenApply(ethTransaction ->
@@ -112,7 +75,7 @@ public class DefaultTransactionService implements TransactionService {
             .exceptionally(Result::err);
     }
 
-    private CompletableFuture<Result<TransactionReceipt, Throwable>> fetchTransactionReceiptAsync(String hash) {
+    private CompletableFuture<Result<TransactionReceipt, Throwable>> fetchWeb3jTransactionReceiptAsync(String hash) {
         return web3jClient.ethGetTransactionReceipt(hash)
             .sendAsync()
             .thenApply(ethTransactionReceipt ->
@@ -129,10 +92,10 @@ public class DefaultTransactionService implements TransactionService {
     }
 
     @Deprecated
-    private List<Result<org.web3j.protocol.core.methods.response.Transaction, Throwable>> fetchTransactions(String[] hashes) {
+    private List<Result<org.web3j.protocol.core.methods.response.Transaction, Throwable>> fetchWeb3jTransactions(String[] hashes) {
         var responses =
             Arrays.stream(hashes)
-                .map(this::fetchTransactionAsync)
+                .map(this::fetchWeb3jTransactionAsync)
                 .toList();
 
         CompletableFuture
@@ -143,10 +106,10 @@ public class DefaultTransactionService implements TransactionService {
     }
 
     @Deprecated
-    private List<Result<TransactionReceipt, Throwable>> fetchTransactionReceipts(String[] hashes) {
+    private List<Result<TransactionReceipt, Throwable>> fetchWeb3jTransactionReceipts(String[] hashes) {
         List<CompletableFuture<Result<TransactionReceipt, Throwable>>> responses =
             Arrays.stream(hashes)
-                .map(this::fetchTransactionReceiptAsync)
+                .map(this::fetchWeb3jTransactionReceiptAsync)
                 .toList();
 
         CompletableFuture.allOf(responses.toArray(CompletableFuture[]::new)).join();
@@ -154,4 +117,3 @@ public class DefaultTransactionService implements TransactionService {
         return responses.stream().map(CompletableFuture::join).toList();
     }
 }
-

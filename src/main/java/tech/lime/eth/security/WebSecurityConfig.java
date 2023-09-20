@@ -14,32 +14,31 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import tech.lime.eth.security.jwt.AuthTokenFilter;
+import tech.lime.eth.security.jwt.JwtAuthFilter;
 import tech.lime.eth.security.jwt.JwtAuthEntryPoint;
 import tech.lime.eth.security.jwt.JwtUserDetailsService;
+
+import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
 
 @Configuration
 @EnableMethodSecurity
 public class WebSecurityConfig {
     private final JwtUserDetailsService jwtUserDetailsService;
     private final JwtAuthEntryPoint unauthorizedHandler;
-//    private final AuthTokenFilter jwtAuthTokenFilter; // TODO: this might need to be a new instance every time, we'll see
 
     @Autowired
     protected WebSecurityConfig(
         JwtUserDetailsService jwtUserDetailsService,
         JwtAuthEntryPoint unauthorizedHandler
-//        AuthTokenFilter jwtAuthTokenFilter
     ) {
 
         this.jwtUserDetailsService = jwtUserDetailsService;
         this.unauthorizedHandler = unauthorizedHandler;
-//        this.jwtAuthTokenFilter = jwtAuthTokenFilter;
     }
 
     @Bean
-    public AuthTokenFilter authJwtTokenFilter() {
-        return new AuthTokenFilter();
+    public JwtAuthFilter authJwtTokenFilter() {
+        return new JwtAuthFilter();
     }
 
     @Bean
@@ -67,10 +66,9 @@ public class WebSecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth ->
                 auth
-                    .requestMatchers("/lime/my").authenticated()
+                    .requestMatchers(antMatcher("/lime/my")).authenticated()
                     .anyRequest().permitAll()
             );
-
         httpSecurity.authenticationProvider(authProvider());
         httpSecurity.addFilterBefore(authJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
 

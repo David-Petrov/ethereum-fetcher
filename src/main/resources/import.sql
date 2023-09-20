@@ -1,1 +1,0 @@
--- insert into "users"("id", "username", "password") values (1, 'alice', '$2a$12$4/CGxsfBQB.F/osJGsxtXuMfdshZ1N9WMnSnasx/3hdJho4WWJ5wy');

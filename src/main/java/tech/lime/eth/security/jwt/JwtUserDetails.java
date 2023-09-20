@@ -2,11 +2,9 @@ package tech.lime.eth.security.jwt;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
 
 public class JwtUserDetails extends User {
     public JwtUserDetails(String username, String password,

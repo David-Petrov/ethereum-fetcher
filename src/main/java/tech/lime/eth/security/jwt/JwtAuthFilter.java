@@ -4,7 +4,9 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -14,21 +16,20 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-public class AuthTokenFilter extends OncePerRequestFilter {
+public class JwtAuthFilter extends OncePerRequestFilter {
     @Autowired
     private JwtUtils jwtUtils;
     @Autowired
     private JwtUserDetailsService jwtUserDetailsService;
-
-//    @Autowired
-//    public AuthTokenFilter(JwtUtils jwtUtils, JwtUserDetailsService jwtUserDetailsService) {
-//        this.jwtUtils = jwtUtils;
-//        this.jwtUserDetailsService = jwtUserDetailsService;
-//    }
-
+    @Value("${eth.fetcher.auth.jwt.header}")
+    private String jwtHeaderName;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(
+        @NotNull HttpServletRequest request,
+        @NotNull HttpServletResponse response,
+        @NotNull FilterChain filterChain
+    )
         throws ServletException, IOException {
 //        try {
             String jwt = parseJwt(request);
@@ -55,10 +56,10 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     }
 
     private String parseJwt(HttpServletRequest request) {
-        String headerAuth = request.getHeader("AUTH_TOKEN");
+        String headerAuth = request.getHeader(jwtHeaderName);
 
-        if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
-            return headerAuth.substring(7);
+        if (StringUtils.hasText(headerAuth)) {
+            return headerAuth;
         }
 
         return null;
